@@ -8,3 +8,8 @@ db_backup.sql
 southtabor.org/wp-content/ai1wm-backups/
 southtabor.org/wp-content/ai1wm-backups/
 southtabor.org/wp-content/uploads/
+
+# Database dumps (contain personal data)
+*.sql
+*.sql.gz
+!scripts/*.sql
