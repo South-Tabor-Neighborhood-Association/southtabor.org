@@ -102,6 +102,8 @@ It does not depend on Exciter.
     meeting (e.g. a December happy hour); and the regular schedule and venue (default: third
     Thursday, 7–8:30pm, no December, St. Mark's Church). Changes stop applying once their
     date has passed and are pruned on the next save.
+    Each meeting and event has a "Holiday lights" checkbox that strings CSS lights
+    (`.st-lights`) across the top of the card while it is the next meeting.
     Stored in the `southtabor_meetings` option (`changes` keyed by regular date, `events` as
     a list); `southtabor_meeting_settings()` merges it over the defaults and is filterable
     with `southtabor_meeting_settings`. The option lives only in the database, so a fresh
@@ -110,6 +112,14 @@ It does not depend on Exciter.
     server-side render) and `[stna_next_meeting]` shortcode render the whole card body: date,
     time, change note, venue and schedule line. `patterns/meeting-card.php` adds the buttons.
   - the "Add to calendar" button: any Button block with class `stna-add-to-calendar`
+- `inc/sidebar.php` — the **Sidebar** page in wp-admin (Editors and Administrators; capability
+  filterable with `southtabor_sidebar_capability`): sections with a heading and a list of links,
+  each to a page or to any address, with optional link text; sections and links can be added,
+  moved and removed. Links to pages that aren't published are kept but hidden on the site.
+  Stored in the `southtabor_sidebar` option (filterable with `southtabor_sidebar_settings`).
+  Until that is saved, `southtabor_sidebar_defaults()` gives the old fixed sidebar, so a fresh
+  production dump gets it again. The `southtabor/sidebar-links` block (in `blocks/`, used in
+  `patterns/sidebar.php`) renders the sections.
 - Fonts (Zilla Slab, Public Sans, OFL) are self-hosted in `assets/fonts/`.
 
 ## Plugins (in the repo)

@@ -23,6 +23,9 @@ on the Hostinger copy at https://simple-hotpink-marten-57.hostingersite.com.
       Widget Entries, which the new theme doesn't use); on Nov 17, 2026 someone used that widget
       to say a meeting had moved to Tuesday 11/17 on Zoom. Check the regular schedule and venue
       there after launch.
+- [ ] Tell them about the new **Sidebar** page in wp-admin too. Like the meeting settings, it
+      lives only in the database: sidebar changes made on Hostinger before launch are replaced
+      by the defaults when the fresh production dump goes in, so redo them after the import.
 
 ## Analytics
 - [ ] Pick a replacement for Independent Analytics, which has been removed from the repo

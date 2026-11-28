@@ -3,7 +3,7 @@ Theme Name: South Tabor
 Theme URI: https://southtabor.org
 Author: South Tabor Neighborhood Association
 Description: Block theme for southtabor.org, built on the South Tabor design system: fir green from the STNA seal, Zilla Slab headings and Public Sans text.
-Version: 0.2.3
+Version: 0.3.2
 Requires at least: 6.6
 Tested up to: 7.0
 Requires PHP: 7.4
@@ -195,6 +195,33 @@ Text Domain: southtabor
 /* A moved, relocated or cancelled meeting, set on the Board Meetings page */
 .st-meeting__change { margin: 0; padding-left: var(--wp--preset--spacing--30); border-left: 3px solid var(--st-marigold); font-size: var(--wp--preset--font-size--small); line-height: 22px; color: var(--st-ink); }
 .st-muted, .is-style-meeting-card p.st-muted { color: var(--st-ink-muted); font-size: var(--wp--preset--font-size--small); line-height: 22px; }
+/* Holiday lights across the top of the meeting card (a checkbox on the Board Meetings page) */
+.is-style-meeting-card:has(.st-lights) { position: relative; padding-top: calc(var(--wp--preset--spacing--50) + 34px); }
+.st-lights {
+	position: absolute; top: 0; left: 0; right: 0; height: 40px;
+	display: flex; overflow: hidden; pointer-events: none;
+	border-radius: var(--st-radius-md) var(--st-radius-md) 0 0;
+	background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='16'%3E%3Cpath d='M0 3 Q18 17 36 3' fill='none' stroke='%23435339' stroke-width='1.5'/%3E%3C/svg%3E") left top / 36px 16px repeat-x;
+}
+.is-style-meeting-card > .st-lights + * { margin-block-start: 0 !important; }
+.st-lights span { --bulb: #e2a52b; position: relative; flex: none; width: 36px; height: 40px; }
+.st-lights span::before { content: ""; position: absolute; top: 7px; left: 16px; width: 4px; height: 5px; border-radius: 1px; background: var(--st-fir); }
+.st-lights span::after {
+	content: ""; position: absolute; top: 11px; left: 14px; width: 8px; height: 12px;
+	border-radius: 50% 50% 50% 50% / 40% 40% 60% 60%;
+	background: var(--bulb);
+	box-shadow: 0 0 6px 1px color-mix(in srgb, var(--bulb) 50%, transparent);
+}
+.st-lights span:nth-child(5n+2) { --bulb: #c8372d; }
+.st-lights span:nth-child(5n+3) { --bulb: #2f7fd1; }
+.st-lights span:nth-child(5n+4) { --bulb: #3f9a4f; }
+.st-lights span:nth-child(5n+5) { --bulb: #f4efe2; }
+@media (prefers-reduced-motion: no-preference) {
+	.st-lights span::after { animation: st-twinkle 4s ease-in-out infinite alternate; }
+	.st-lights span:nth-child(3n+2)::after { animation-delay: -1.3s; }
+	.st-lights span:nth-child(3n+3)::after { animation-delay: -2.6s; }
+}
+@keyframes st-twinkle { from { opacity: 1; } to { opacity: .55; box-shadow: none; } }
 .st-muted strong { color: var(--st-ink); }
 
 /* Panel: a bordered surface, e.g. the mailing-list box */
@@ -228,6 +255,10 @@ Text Domain: southtabor
 }
 .is-style-notice-info { border-color: var(--st-fir); background: var(--st-moss); }
 .is-style-notice-info > :first-child { color: var(--st-fir); }
+
+/* Sidebar link sections (the Sidebar page in wp-admin): heading, then the link list */
+.st-sidebar-links > * { margin-block: 0; }
+.st-sidebar-links > * + * { margin-block-start: var(--wp--preset--spacing--30); }
 
 /* Link list (sidebar resources) */
 .wp-block-list.is-style-links { list-style: none; padding: 0; margin: 0; }

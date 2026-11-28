@@ -60,6 +60,7 @@ function southtabor_meeting_entry_defaults() {
 		'address'    => '',
 		'online_url' => '',
 		'note'       => '',
+		'lights'     => false,     // Holiday lights on the meeting card.
 	);
 }
 
@@ -193,6 +194,7 @@ function southtabor_apply_meeting_change( array $meeting, array $c, array $s ) {
 			'end'        => $end,
 			'online_url' => $c['online_url'],
 			'note'       => $c['note'],
+			'lights'     => ! empty( $c['lights'] ),
 			'label'      => $c['label'],
 			'moved_from' => $start->format( 'Y-m-d' ) !== $meeting['start']->format( 'Y-m-d' ) ? $meeting['start'] : null,
 		)
@@ -220,6 +222,7 @@ function southtabor_meeting_base( array $meeting, array $s ) {
 		'directions' => $s['directions'],
 		'online_url' => '',
 		'note'       => '',
+		'lights'     => false,
 		'label'      => '',
 		'moved_from' => null,
 	);
@@ -229,7 +232,7 @@ function southtabor_meeting_base( array $meeting, array $s ) {
  * The next meeting or event that hasn't ended yet, with changes applied.
  *
  * @return array|null `start`, `end`, `place`, `address`, `directions`,
- *                    `online_url`, `note`, `label`, `moved_from`
+ *                    `online_url`, `note`, `lights`, `label`, `moved_from`
  *                    (DateTimeImmutable|null) and `cancelled` (the `start`
  *                    and `note` of each cancelled meeting before it).
  */
@@ -378,6 +381,9 @@ function southtabor_next_meeting_shortcode() {
 	$s     = southtabor_meeting_settings();
 	$start = $next['start'];
 	ob_start();
+	if ( $next['lights'] ) {
+		echo '<div class="st-lights" aria-hidden="true">' . str_repeat( '<span></span>', 40 ) . '</div>';
+	}
 	foreach ( $next['cancelled'] as $x ) :
 		?>
 		<p class="st-meeting__change"><strong><?php echo esc_html( sprintf( /* translators: %s: date */ __( 'The %s meeting is cancelled.', 'southtabor' ), $x['start']->format( 'l, M j' ) ) ); ?></strong><?php echo $x['note'] ? ' ' . esc_html( southtabor_sentence( $x['note'] ) ) : ''; ?></p>
@@ -559,6 +565,7 @@ function southtabor_sanitize_meeting_entry( $in, $is_event, $what ) {
 		'address'    => $text( 'address' ),
 		'online_url' => isset( $in['online_url'] ) ? esc_url_raw( $in['online_url'], array( 'http', 'https' ) ) : '',
 		'note'       => $text( 'note' ),
+		'lights'     => ! empty( $in['lights'] ),
 	);
 
 	if ( 'other' === $e['location'] && ! $e['place'] && ! $e['address'] ) {
@@ -570,7 +577,7 @@ function southtabor_sanitize_meeting_entry( $in, $is_event, $what ) {
 		$e['address'] = '';
 	}
 
-	$filled = $e['label'] || $e['date'] || $e['start'] || $e['end'] || 'regular' !== $e['location'] || $e['online_url'] || $e['note'];
+	$filled = $e['label'] || $e['date'] || $e['start'] || $e['end'] || 'regular' !== $e['location'] || $e['online_url'] || $e['note'] || $e['lights'];
 
 	if ( $is_event ) {
 		if ( ! empty( $in['remove'] ) || ( ! $filled ) ) {
@@ -703,6 +710,9 @@ function southtabor_meeting_entry_summary( $e, array $s, $regular_start = null )
 	if ( $e['online_url'] && 'online' !== $e['location'] ) {
 		$parts[] = __( 'and online', 'southtabor' );
 	}
+	if ( ! empty( $e['lights'] ) ) {
+		$parts[] = __( 'holiday lights', 'southtabor' );
+	}
 	return implode( ' · ', $parts );
 }
 
@@ -726,6 +736,9 @@ function southtabor_meeting_summary() {
 	}
 	if ( $next['moved_from'] ) {
 		$text .= ' ' . sprintf( /* translators: %s: date */ __( '(moved from %s)', 'southtabor' ), $next['moved_from']->format( 'l, F j' ) );
+	}
+	if ( $next['lights'] ) {
+		$text = southtabor_sentence( $text ) . ' ' . __( 'With holiday lights', 'southtabor' );
 	}
 	foreach ( $next['cancelled'] as $x ) {
 		$text = southtabor_sentence( $text ) . ' ' . sprintf( /* translators: %s: date */ __( 'It also says the %s meeting is cancelled', 'southtabor' ), $x['start']->format( 'l, F j' ) );
@@ -804,6 +817,11 @@ function southtabor_meeting_fields( $name, $id, array $e, $is_event, $has_change
 			<th scope="row"><label for="<?php echo esc_attr( $id ); ?>-note"><?php esc_html_e( 'Note', 'southtabor' ); ?></label></th>
 			<td><input type="text" id="<?php echo esc_attr( $id ); ?>-note" class="large-text" name="<?php echo $n( 'note' ); ?>" value="<?php echo esc_attr( $e['note'] ); ?>">
 			<p class="description"><?php esc_html_e( 'Optional, shown on the card.', 'southtabor' ); ?></p></td>
+		</tr>
+		<tr>
+			<th scope="row"><?php esc_html_e( 'Decoration', 'southtabor' ); ?></th>
+			<td><label><input type="checkbox" name="<?php echo $n( 'lights' ); ?>" value="1" <?php checked( ! empty( $e['lights'] ) ); ?>> <?php esc_html_e( 'Holiday lights on the meeting card', 'southtabor' ); ?></label>
+			<p class="description"><?php esc_html_e( 'A string of lights across the top of the card while this is the next meeting.', 'southtabor' ); ?></p></td>
 		</tr>
 	</table>
 	<?php

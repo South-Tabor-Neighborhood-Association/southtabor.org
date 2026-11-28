@@ -60,6 +60,11 @@ add_action( 'init', 'southtabor_register_pattern_category' );
 require_once get_theme_file_path( 'inc/meetings.php' );
 
 /**
+ * Sidebar link sections (the Sidebar page in wp-admin). See inc/sidebar.php.
+ */
+require_once get_theme_file_path( 'inc/sidebar.php' );
+
+/**
  * Block templates run shortcodes before patterns and template parts are
  * expanded, so a Shortcode block inside one would print its raw text.
  * Run shortcodes when the Shortcode block itself renders.
