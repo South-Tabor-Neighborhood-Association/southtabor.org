@@ -3,7 +3,7 @@ Theme Name: South Tabor
 Theme URI: https://southtabor.org
 Author: South Tabor Neighborhood Association
 Description: Block theme for southtabor.org, built on the South Tabor design system: fir green from the STNA seal, Zilla Slab headings and Public Sans text.
-Version: 0.1.5
+Version: 0.2.3
 Requires at least: 6.6
 Tested up to: 7.0
 Requires PHP: 7.4
@@ -142,18 +142,22 @@ Text Domain: southtabor
 }
 .wp-block-post:last-child .st-post { border-bottom: 1px solid var(--st-line); }
 .st-post__body { flex: 1 1 auto; min-width: 0; }
+/* Phones: the date circle goes above the post, so the post gets the full width */
+@media (max-width: 600px) {
+	.st-post { flex-direction: column; gap: var(--wp--preset--spacing--30) !important; }
+	.st-post__body { align-self: stretch; }
+}
 .st-post__body > * { margin-block: 0 !important; }
 .st-post__body > * + * { margin-block-start: var(--wp--preset--spacing--20) !important; }
 .st-post__title { font-size: var(--wp--preset--font-size--heading-3); line-height: 1.33; }
 .st-post__title a { color: var(--st-ink); text-decoration: none; }
 .st-post__title a:hover { color: var(--st-fir); text-decoration: underline; text-underline-offset: 3px; }
-/* Card images: wide images show at their own height. Images narrower than 16:9 (flyers,
-   square graphics) are capped at a 16:9 frame and shown whole on a tinted band. */
-.st-post .wp-block-post-featured-image { container-type: inline-size; }
-.st-post .wp-block-post-featured-image img { display: block; width: 100%; height: auto; max-height: calc(100cqw * 9 / 16); object-fit: contain; border-radius: var(--st-radius-md); background: var(--st-moss); }
-/* On a post or page, show the featured image whole but no taller than 70% of the
-   screen, so portrait flyers don't fill several screens */
-.wp-block-post-featured-image:not(.st-post *) img { display: block; width: auto; max-width: 100%; max-height: 70vh; margin-inline: auto; }
+/* Featured images, in cards and on posts: shown whole at their own aspect ratio, up to
+   the column's width and 500px tall. Wide images fill the column; taller images
+   (flyers, square graphics) shrink to 500px tall and sit centered on a tinted band.
+   scale-down keeps small images at their own size instead of blowing them up; it needs
+   !important because the block writes an inline object-fit: cover. */
+.wp-block-post-featured-image img { display: block; width: 100%; height: auto; max-height: 500px; object-fit: scale-down !important; border-radius: var(--st-radius-md); background: var(--st-moss); }
 .st-post .wp-block-post-excerpt__excerpt { margin: 0; }
 .st-meta { gap: var(--wp--preset--spacing--20) !important; font-size: 13px; line-height: 18px; color: var(--st-ink-muted); font-variant-numeric: tabular-nums; }
 .wp-block-post-template { list-style: none; padding: 0; margin: 0; }
@@ -188,6 +192,8 @@ Text Domain: southtabor
 .st-meeting__date { margin: 0; font-size: var(--wp--preset--font-size--heading-3); line-height: 28px; }
 .st-meeting__when { margin: var(--wp--preset--spacing--30) 0 0; font-weight: 600; line-height: 24px; }
 .is-style-meeting-card .wp-block-shortcode > :first-child { margin-top: 0; }
+/* A moved, relocated or cancelled meeting, set on the Board Meetings page */
+.st-meeting__change { margin: 0; padding-left: var(--wp--preset--spacing--30); border-left: 3px solid var(--st-marigold); font-size: var(--wp--preset--font-size--small); line-height: 22px; color: var(--st-ink); }
 .st-muted, .is-style-meeting-card p.st-muted { color: var(--st-ink-muted); font-size: var(--wp--preset--font-size--small); line-height: 22px; }
 .st-muted strong { color: var(--st-ink); }
 

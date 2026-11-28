@@ -89,13 +89,27 @@ It does not depend on Exciter.
   them in the Site Editor
 - `functions.php`:
   - block styles (button secondary/event, group meeting-card/panel/notice, street label, link list)
-  - `southtabor_meeting_settings()` — the board meeting schedule (third Thursday, 7–8:30pm,
-    no December, St. Mark's Church); filterable with `southtabor_meeting_settings`
-  - `[stna_next_meeting]` shortcode and the `southtabor/next-meeting` block (in `blocks/`,
-    no build step; the editor shows a server-side render)
-  - the "Add to calendar" button: any Button block with class `stna-add-to-calendar`
   - hides a post's featured image on its own page when the same image is already in the content
   - `[stna_copyright]`
+  - site icon from `assets/icons/` (filters `get_site_icon_url`; turn off with `southtabor_use_theme_icon`)
+  - page-weight trims: resized uploads saved as WebP at quality 80, no emoji script, Contact
+    Form 7 assets only on pages with a form, heading and body fonts preloaded
+- `inc/meetings.php` — board meetings:
+  - the **Board Meetings** page in wp-admin (Editors and Administrators; capability filterable
+    with `southtabor_meetings_capability`). It lists the next 7 regular meetings, each of
+    which can be kept, changed (date, time, place, online link, note, and a label that
+    replaces "Next board meeting") or cancelled; special events on dates with no regular
+    meeting (e.g. a December happy hour); and the regular schedule and venue (default: third
+    Thursday, 7–8:30pm, no December, St. Mark's Church). Changes stop applying once their
+    date has passed and are pruned on the next save.
+    Stored in the `southtabor_meetings` option (`changes` keyed by regular date, `events` as
+    a list); `southtabor_meeting_settings()` merges it over the defaults and is filterable
+    with `southtabor_meeting_settings`. The option lives only in the database, so a fresh
+    production dump replaces it.
+  - the `southtabor/next-meeting` block (in `blocks/`, no build step; the editor shows a
+    server-side render) and `[stna_next_meeting]` shortcode render the whole card body: date,
+    time, change note, venue and schedule line. `patterns/meeting-card.php` adds the buttons.
+  - the "Add to calendar" button: any Button block with class `stna-add-to-calendar`
 - Fonts (Zilla Slab, Public Sans, OFL) are self-hosted in `assets/fonts/`.
 
 ## Plugins (in the repo)

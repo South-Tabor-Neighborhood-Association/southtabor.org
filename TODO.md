@@ -18,11 +18,11 @@ on the Hostinger copy at https://simple-hotpink-marten-57.hostingersite.com.
 - [ ] Decide who gets administrator access. The Site Editor needs it, and some accounts
       are Editors. Production has five administrators (list them with
       `wp user list --role=administrator`).
-- [ ] Meeting card: add a way to override the date and place for a moved or remote meeting.
-      On Nov 17, 2026 someone updated the old "Meeting Info" widget (a `pt-widget` post from
-      Widget Entries, which the new theme doesn't use) to say October's meeting moved to
-      Tuesday 11/17 on Zoom. The card computes the third Thursday at St. Mark's and would
-      have shown the wrong information.
+- [ ] Tell whoever updates meeting info about the new **Board Meetings** page in wp-admin
+      (Editors can use it). It replaces the old "Meeting Info" widget (a `pt-widget` post from
+      Widget Entries, which the new theme doesn't use); on Nov 17, 2026 someone used that widget
+      to say a meeting had moved to Tuesday 11/17 on Zoom. Check the regular schedule and venue
+      there after launch.
 
 ## Analytics
 - [ ] Pick a replacement for Independent Analytics, which has been removed from the repo

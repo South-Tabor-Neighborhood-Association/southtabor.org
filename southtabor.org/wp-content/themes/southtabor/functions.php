@@ -3,8 +3,8 @@
  * South Tabor theme setup.
  *
  * Design tokens live in theme.json; component styles live in style.css.
- * This file adds block styles, the next-meeting shortcodes and the
- * "Add to calendar" link.
+ * This file adds block styles, the site icon and front-end trims; the board
+ * meeting code is in inc/meetings.php.
  *
  * @package southtabor
  */
@@ -54,141 +54,10 @@ function southtabor_register_pattern_category() {
 add_action( 'init', 'southtabor_register_pattern_category' );
 
 /**
- * Board meeting schedule. Change it here, or from a plugin with the
- * `southtabor_meeting_settings` filter.
- *
- * @return array
+ * Board meetings: schedule, the Board Meetings admin page, the meeting card
+ * and the "Add to calendar" button. See inc/meetings.php.
  */
-function southtabor_meeting_settings() {
-	return apply_filters(
-		'southtabor_meeting_settings',
-		array(
-			'title'      => 'STNA Board Meeting',
-			'weekday'    => 4,          // ISO-8601: 4 = Thursday.
-			'nth'        => 3,          // Third Thursday.
-			'skip'       => array( 12 ), // No meeting in December.
-			'start'      => '19:00',
-			'end'        => '20:30',
-			'location'   => "St. Mark's Church, 5415 SE Powell Blvd, Portland, OR 97206",
-			'details'    => 'All are welcome at any STNA meeting. Enter from the north parking lot.',
-		)
-	);
-}
-
-/**
- * The next board meeting that hasn't ended yet.
- *
- * @return array{start: DateTimeImmutable, end: DateTimeImmutable}|null
- */
-function southtabor_next_meeting() {
-	$s     = southtabor_meeting_settings();
-	$tz    = wp_timezone();
-	$now   = new DateTimeImmutable( 'now', $tz );
-	$month = $now->modify( 'first day of this month' )->setTime( 0, 0 );
-
-	for ( $i = 0; $i < 14; $i++ ) {
-		$m = $month->modify( "+{$i} months" );
-		if ( in_array( (int) $m->format( 'n' ), $s['skip'], true ) ) {
-			continue;
-		}
-		$offset = ( $s['weekday'] - (int) $m->format( 'N' ) + 7 ) % 7;
-		$day    = $m->modify( '+' . ( $offset + 7 * ( $s['nth'] - 1 ) ) . ' days' );
-
-		list( $sh, $sm ) = array_map( 'intval', explode( ':', $s['start'] ) );
-		list( $eh, $em ) = array_map( 'intval', explode( ':', $s['end'] ) );
-		$start = $day->setTime( $sh, $sm );
-		$end   = $day->setTime( $eh, $em );
-
-		if ( $end > $now ) {
-			return array( 'start' => $start, 'end' => $end );
-		}
-	}
-	return null;
-}
-
-/**
- * "7–8:30 p.m." in the site's house style.
- */
-function southtabor_time_range( DateTimeImmutable $start, DateTimeImmutable $end ) {
-	$fmt = function ( DateTimeImmutable $t ) {
-		return '00' === $t->format( 'i' ) ? $t->format( 'g' ) : $t->format( 'g:i' );
-	};
-	$suffix = 'pm' === $end->format( 'a' ) ? 'p.m.' : 'a.m.';
-	return $fmt( $start ) . '–' . $fmt( $end ) . ' ' . $suffix;
-}
-
-/**
- * [stna_next_meeting] — roundel date stamp, label, date and time.
- */
-function southtabor_next_meeting_shortcode() {
-	$next = southtabor_next_meeting();
-	if ( ! $next ) {
-		return '';
-	}
-	$start = $next['start'];
-	ob_start();
-	?>
-	<div class="st-meeting__head">
-		<div class="st-roundel" aria-hidden="true">
-			<b><?php echo esc_html( $start->format( 'j' ) ); ?></b>
-			<span><?php echo esc_html( $start->format( 'M' ) ); ?></span>
-		</div>
-		<div>
-			<p class="is-style-street"><?php esc_html_e( 'Next board meeting', 'southtabor' ); ?></p>
-			<h2 class="st-meeting__date">
-				<time datetime="<?php echo esc_attr( $start->format( 'c' ) ); ?>"><?php echo esc_html( $start->format( 'l, M j' ) ); ?></time>
-			</h2>
-		</div>
-	</div>
-	<p class="st-meeting__when"><?php echo esc_html( southtabor_time_range( $start, $next['end'] ) ); ?></p>
-	<?php
-	return trim( ob_get_clean() );
-}
-add_shortcode( 'stna_next_meeting', 'southtabor_next_meeting_shortcode' );
-
-/**
- * Google Calendar link for the next board meeting.
- */
-function southtabor_calendar_url() {
-	$next = southtabor_next_meeting();
-	if ( ! $next ) {
-		return '';
-	}
-	$s = southtabor_meeting_settings();
-	return add_query_arg(
-		array(
-			'action'   => 'TEMPLATE',
-			'text'     => rawurlencode( $s['title'] ),
-			'dates'    => $next['start']->format( 'Ymd\THis' ) . '/' . $next['end']->format( 'Ymd\THis' ),
-			'ctz'      => rawurlencode( wp_timezone_string() ),
-			'location' => rawurlencode( $s['location'] ),
-			'details'  => rawurlencode( $s['details'] ),
-		),
-		'https://calendar.google.com/calendar/render'
-	);
-}
-
-/**
- * A Button block with the extra class `stna-add-to-calendar` links to the
- * next meeting, whatever URL was typed into it.
- */
-function southtabor_calendar_button( $block_content ) {
-	if ( false === strpos( $block_content, 'stna-add-to-calendar' ) ) {
-		return $block_content;
-	}
-	$url = southtabor_calendar_url();
-	if ( ! $url ) {
-		return '';
-	}
-	$tags = new WP_HTML_Tag_Processor( $block_content );
-	if ( $tags->next_tag( 'a' ) ) {
-		$tags->set_attribute( 'href', esc_url_raw( $url ) );
-		$tags->set_attribute( 'target', '_blank' );
-		$tags->set_attribute( 'rel', 'noopener' );
-	}
-	return $tags->get_updated_html();
-}
-add_filter( 'render_block_core/button', 'southtabor_calendar_button' );
+require_once get_theme_file_path( 'inc/meetings.php' );
 
 /**
  * Block templates run shortcodes before patterns and template parts are
@@ -227,18 +96,6 @@ function southtabor_skip_duplicate_featured_image( $block_content, $parsed_block
 	return $block_content;
 }
 add_filter( 'render_block_core/post-featured-image', 'southtabor_skip_duplicate_featured_image', 10, 3 );
-
-/**
- * Next-meeting block: the same output as [stna_next_meeting], but the
- * editor shows a live preview instead of a Shortcode box.
- */
-function southtabor_register_blocks() {
-	register_block_type(
-		get_theme_file_path( 'blocks/next-meeting' ),
-		array( 'render_callback' => 'southtabor_next_meeting_shortcode' )
-	);
-}
-add_action( 'init', 'southtabor_register_blocks' );
 
 /**
  * [stna_copyright] — footer fine print with the current year.
