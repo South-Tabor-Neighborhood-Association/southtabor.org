@@ -13,7 +13,7 @@
 <header class="wp-block-group alignfull st-header" style="padding-top:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--40)"><!-- wp:group {"layout":{"type":"flex","flexWrap":"wrap","justifyContent":"space-between"}} -->
 <div class="wp-block-group"><!-- wp:group {"className":"st-brand","layout":{"type":"flex","flexWrap":"nowrap"},"style":{"spacing":{"blockGap":"var:preset|spacing|30"}}} -->
 <div class="wp-block-group st-brand"><!-- wp:image {"width":"56px","height":"56px","sizeSlug":"full","linkDestination":"custom"} -->
-<figure class="wp-block-image size-full is-resized"><a href="/"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/seal.png' ) ); ?>" alt="South Tabor Neighborhood Association home" style="width:56px;height:56px"/></a></figure>
+<figure class="wp-block-image size-full is-resized"><a href="/"><img src="<?php echo esc_url( get_theme_file_uri( 'assets/seal-112.png' ) ); ?>" width="56" height="56" alt="South Tabor Neighborhood Association home" style="width:56px;height:56px"/></a></figure>
 <!-- /wp:image -->
 
 <!-- wp:group {"layout":{"type":"flex","orientation":"vertical"},"style":{"spacing":{"blockGap":"0"}}} -->

@@ -6,7 +6,8 @@ Shared Unlimited. The repo is **public** on GitHub
 (`South-Tabor-Neighborhood-Association/southtabor.org`), so nothing secret goes in it.
 
 The site is being redesigned as a block theme (**South Tabor**). Production still runs the
-legacy **Exciter** theme; the redesign is on staging for review. Next steps are tracked in
+legacy **Exciter** theme on DreamHost. The redesign is on DreamHost staging and on a
+complete copy at Hostinger, where the site is moving. Next steps are tracked in
 [TODO.md](TODO.md).
 
 ## Working Agreements
@@ -15,6 +16,7 @@ legacy **Exciter** theme; the redesign is on staging for review. Next steps are 
   to fix a fatal.
 - Report what looks broken before fixing it, and leave content decisions to the user.
 - Ask before running anything against production.
+- Work locally first. Upload to Hostinger or staging only when the user says so.
 
 ## Repository Layout
 ```
@@ -22,6 +24,7 @@ southtabor.org/              ← workspace root
 ├── docker-compose.yml       ← local dev stack
 ├── CLAUDE.md                ← this file
 ├── TODO.md                  ← next steps
+├── scripts/prod-to-redesign.sql ← applies the redesign's DB changes to a fresh production dump
 ├── southtabor.org/          ← WordPress document root (mounted into Docker)
 │   ├── wp-config.php        ← local dev DB credentials + local URL overrides
 │   ├── db_backup.sql        ← production DB dump, imported on first `up` (gitignored)
@@ -104,7 +107,7 @@ It does not depend on Exciter.
 | `contact-form-7-to-database-extension` | Saves form submissions to the DB (contains personal data) |
 | `really-simple-captcha` | CAPTCHA for the forms |
 | `email-address-encoder` | Hides email addresses from scrapers |
-| `redirection` | 301 redirects (29 of them) |
+| `redirection` | 301 redirects (30 of them on production) |
 | `pdf-viewer-block` | PDF embeds in posts |
 | `duplicate-post` | Clone posts and pages |
 | `dreamhost-panel-login.php` | DreamHost panel one-click login (DreamHost-specific) |
@@ -130,8 +133,47 @@ copy of the local DB. Differences from local:
 - `blog_public` is 0.
 - Originals of its config files are in `~/staging-backup/`.
 
-### Deploying files and data
+## Hostinger (https://simple-hotpink-marten-57.hostingersite.com)
+The new host: a temporary domain until southtabor.org is pointed at it. It has the theme,
+the repo's plugins, production data from Nov 27, 2026 with the redesign applied, and the
+media. Unlike staging, it **sends real email**.
+- SSH: `ssh hostinger-stna` (alias in `~/.ssh/config` for `u193223161@217.21.76.88`,
+  port 65002, key-based).
+- Document root: `~/domains/simple-hotpink-marten-57.hostingersite.com/public_html`.
+- PHP 8.5 (web and CLI). Database: MariaDB 11.8. WP-CLI 2.12 works as plain `wp`.
+- Hostinger disables `proc_open`, so `wp db import`, `wp db export` and `wp db query` fail.
+  Use `mysql`/`mysqldump` instead, with a temporary `~/.my.cnf` (mode 600, built from
+  `wp config get DB_USER` etc.). Delete it afterwards.
+- Its `wp-config.php` is Hostinger's (not in the repo), with `table_prefix` changed to
+  `wp_fwtwtf_`.
+- Its `.htaccess` is Hostinger's (not in the repo). Hostinger's `ExpiresDefault "access plus
+  1 weeks"` made browsers keep pages for 7 days, so a "South Tabor caching" block after the
+  WordPress block sets `text/html` and `application/json` to 0 seconds. The original is in
+  `~/htaccess.bak-20261127`. Hostinger's CDN also caches pages: after a deploy, clear it with
+  the MCP's `hosting_cache_clear` (or hPanel), and use `?nc=…` to check fresh output.
+- Hostinger's own plugins (`hostinger`, `hostinger-ai-assistant`, `hostinger-easy-onboarding`,
+  `hostinger-reach`) are installed but inactive. Its must-use plugins
+  (`hostinger-preview-domain`, `hostinger-auto-updates`) are active.
+- The Hostinger MCP can manage websites, PHP, DNS, SSL, caching and WordPress installs, and
+  upload files, but it can't run SQL or WP-CLI.
+
+### Importing a production dump into Hostinger
+1. On DreamHost: `wp db export ~/<name>.sql --single-transaction`, gzip it, download it,
+   delete it from the server. Check it with a local scratch DB first.
+2. Upload it to Hostinger's home directory (not `public_html`) and load it with `mysql`.
+3. Run `scripts/prod-to-redesign.sql`.
+4. `wp search-replace` from `//southtabor.org` and `//www.southtabor.org` to the target
+   domain, then `http://` → `https://` for it (`--all-tables-with-prefix --skip-columns=guid`).
+5. `wp cache flush`, then delete the dump and `~/.my.cnf` from the server.
+
+## Deploying files and data
 - Exclude `*.swp`, `.DS_Store`, `wp-config.php` and any `.sql` files.
+- SQL dumps are gitignored (`*.sql`, `*.sql.gz`, except `scripts/*.sql`); they contain
+  personal data.
+- When loading a dump into a database with another name, strip `CREATE DATABASE`/`USE`
+  lines first. phpMyAdmin dumps contain them and would write into the original database.
+- Don't sync the uploads folders `astra-sites/`, `ast-block-templates-json/`, `uag-plugin/`,
+  `wpcf7_captcha/` or the Independent Analytics files (`iawp-*`).
 - Upload DB dumps to the home directory, never a web root, and delete them after importing.
 - Run rsync from bash, or brace remote paths as `${H}:path`. In zsh, `$H:s…` is parsed as a
   substitution modifier, and rsync then copies into a local folder.
@@ -142,8 +184,11 @@ copy of the local DB. Differences from local:
 - Exciter fatals under PHP 8 locally, so use the South Tabor theme locally.
 - `.env.swp` was once deployed and blocked by Apache (`AH01630`). Always exclude `*.swp`.
 - `wp_fwtwtf_logo_thumbnail_backup` holds the 62 logo featured images that were removed
-  (local DB and staging; production once its SQL is run). It has MySQL 8's
-  `utf8mb4_0900_ai_ci` collation, which MariaDB rejects, so drop it before moving to a
-  MariaDB host such as Hostinger.
-- The local DB still has Independent Analytics' 27 tables (history from January to June 2026).
-  The plugin is gone; drop the `wp_fwtwtf_independent_analytics_*` tables once nobody needs the data.
+  (local DB and staging). It has MySQL 8's `utf8mb4_0900_ai_ci` collation, which MariaDB
+  rejects. Hostinger doesn't need it, because `scripts/prod-to-redesign.sql` removes the
+  logo images (attachments 35 and 1635) from each fresh production dump.
+- The local DB and Hostinger still have Independent Analytics' 27 tables (history from
+  January to June 2026). The plugin is gone; drop the `wp_fwtwtf_independent_analytics_*`
+  tables once nobody needs the data.
+- Theme and plugins were tested on PHP 8.5: no errors, but some deprecation notices
+  (Email Address Encoder, CFDB and its bundled Spout library).
