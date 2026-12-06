@@ -3,7 +3,7 @@
  * Title: Latest news
  * Slug: southtabor/news-list
  * Categories: southtabor, query
- * Description: The five newest posts with roundel date stamps.
+ * Description: The five newest posts.
  *
  * @package southtabor
  */

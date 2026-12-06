@@ -151,7 +151,7 @@
 				"typography": { "fontSize": "var(--wp--preset--font-size--meta)", "fontWeight": "500" }
 			},
 			"core/post-excerpt": {
-				"typography": { "fontSize": "var(--wp--preset--font-size--small)", "lineHeight": "1.47" }
+				"typography": { "fontSize": "var(--wp--preset--font-size--body)", "lineHeight": "1.6" }
 			},
 			"core/separator": {
 				"color": { "text": "var(--wp--preset--color--line)" }
