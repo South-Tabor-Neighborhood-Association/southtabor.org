@@ -1,0 +1,15 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "southtabor/next-meeting",
+	"title": "Next board meeting",
+	"category": "widgets",
+	"icon": "calendar-alt",
+	"description": "Date, time and place of the next board meeting, with the regular schedule. Change them on the Board Meetings page in wp-admin.",
+	"textdomain": "southtabor",
+	"supports": {
+		"html": false,
+		"reusable": false
+	},
+	"editorScript": "file:./index.js"
+}
