@@ -3,7 +3,7 @@ Theme Name: South Tabor
 Theme URI: https://southtabor.org
 Author: South Tabor Neighborhood Association
 Description: Block theme for southtabor.org, built on the South Tabor design system: fir green from the STNA seal, Zilla Slab headings and Public Sans text.
-Version: 0.3.3
+Version: 0.3.4
 Requires at least: 6.6
 Tested up to: 7.0
 Requires PHP: 7.4
@@ -160,6 +160,10 @@ Text Domain: southtabor
    !important because the block writes an inline object-fit: cover. */
 .wp-block-post-featured-image img { display: block; width: 100%; height: auto; max-height: 500px; object-fit: scale-down !important; border-radius: var(--st-radius-md); background: var(--st-moss); }
 .st-post .wp-block-post-excerpt__excerpt { margin: 0; }
+/* "Read more" after a card's excerpt: #677260 is as light as the grey can go and still
+   meet 4.5:1 contrast on the page background (line-strong is 4.18:1) */
+.wp-block-post-excerpt__more-link { margin-left: 0.25em; font-size: var(--wp--preset--font-size--small); font-weight: 600; font-style: italic; white-space: nowrap; color: #677260; }
+.wp-block-post-excerpt__more-link:hover { color: var(--st-fir); }
 .st-meta { gap: var(--wp--preset--spacing--20) !important; font-size: 13px; line-height: 18px; color: var(--st-ink-muted); font-variant-numeric: tabular-nums; }
 /* The dateline: the post's date, larger than the rest of the meta line; below the title in cards, above it on posts */
 .st-meta { align-items: center; }

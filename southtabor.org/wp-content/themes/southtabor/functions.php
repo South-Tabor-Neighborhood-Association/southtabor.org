@@ -65,6 +65,139 @@ require_once get_theme_file_path( 'inc/meetings.php' );
 require_once get_theme_file_path( 'inc/sidebar.php' );
 
 /**
+ * Excerpts built from the post's first paragraph, for posts with no excerpt of
+ * their own:
+ * - first paragraph under 20 words: the first 50 words of the post
+ * - 20 to 80 words: the whole first paragraph
+ * - over 80 words: its first 80 words
+ * Bold, italic and other inline styling are kept; links, images and embeds are not.
+ * The Post Excerpt block strips all tags when it trims, so its text is swapped for
+ * this HTML after it renders, keeping its inline "Read more" link. get_the_excerpt()
+ * gets the same text without tags.
+ */
+function southtabor_excerpt_tags() {
+	return array_fill_keys( array( 'strong', 'b', 'em', 'i', 'u', 's', 'mark', 'sub', 'sup', 'code' ), array() );
+}
+
+function southtabor_word_count( $html ) {
+	$text = trim( wp_strip_all_tags( $html ) );
+	return '' === $text ? 0 : count( preg_split( '/\s+/u', $text, -1, PREG_SPLIT_NO_EMPTY ) );
+}
+
+/**
+ * Post HTML down to inline styling only, with a space where block-level tags were so
+ * that words from separate paragraphs or lines don't run together.
+ */
+function southtabor_inline_html( $html ) {
+	$html = preg_replace( '#<(/?(?:p|div|li|ul|ol|h[1-6]|br|figure|figcaption|blockquote|tr|td|th)\b[^>]*)>#i', ' <$1>', $html );
+	$html = wp_kses( $html, southtabor_excerpt_tags() );
+	$html = str_replace( array( '&nbsp;', "\xc2\xa0" ), ' ', $html );
+	return trim( preg_replace( '/\s+/u', ' ', $html ) );
+}
+
+/**
+ * The first $limit words of inline HTML, with an ellipsis if anything was cut and any
+ * open tags closed.
+ */
+function southtabor_trim_html( $html, $limit ) {
+	if ( southtabor_word_count( $html ) <= $limit ) {
+		return $html;
+	}
+	$out   = '';
+	$count = 0;
+	foreach ( preg_split( '/(<[^>]+>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE ) as $piece ) {
+		if ( '' !== $piece && '<' === $piece[0] ) {
+			$out .= $piece;
+			continue;
+		}
+		foreach ( preg_split( '/(\s+)/u', $piece, -1, PREG_SPLIT_DELIM_CAPTURE ) as $token ) {
+			if ( '' === trim( $token ) ) {
+				$out .= $token;
+				continue;
+			}
+			if ( $count === $limit ) {
+				break 2;
+			}
+			$out .= $token;
+			++$count;
+		}
+	}
+	return force_balance_tags( rtrim( $out ) . '&hellip;' );
+}
+
+/**
+ * The excerpt as HTML, or '' if the post has its own excerpt or nothing to show.
+ */
+function southtabor_excerpt_html( $post ) {
+	$post = get_post( $post );
+	if ( ! $post || '' !== $post->post_excerpt || post_password_required( $post ) ) {
+		return '';
+	}
+
+	// The same content WordPress builds excerpts from: no shortcodes, images or embeds.
+	$html = excerpt_remove_footnotes( excerpt_remove_blocks( strip_shortcodes( $post->post_content ) ) );
+	if ( ! has_blocks( $post->post_content ) ) {
+		$html = wpautop( $html );
+	}
+
+	$first = '';
+	if ( preg_match_all( '#<p\b[^>]*>(.*?)</p>#is', $html, $paragraphs ) ) {
+		foreach ( $paragraphs[1] as $paragraph ) {
+			$inline = southtabor_inline_html( $paragraph );
+			if ( southtabor_word_count( $inline ) > 0 ) {
+				$first = $inline;
+				break;
+			}
+		}
+	}
+
+	$words = southtabor_word_count( $first );
+	if ( $words < 20 ) {
+		return southtabor_trim_html( southtabor_inline_html( $html ), 50 );
+	}
+	return southtabor_trim_html( $first, 80 );
+}
+
+function southtabor_first_paragraph_excerpt( $excerpt, $post = null ) {
+	if ( '' !== $excerpt || is_feed() ) {
+		return $excerpt;
+	}
+	$html = southtabor_excerpt_html( $post );
+	return '' === $html ? $excerpt : trim( wp_strip_all_tags( $html ) );
+}
+add_filter( 'get_the_excerpt', 'southtabor_first_paragraph_excerpt', 5, 2 );
+
+function southtabor_styled_post_excerpt( $block_content, $parsed_block, $block ) {
+	if ( empty( $block->context['postId'] ) || is_feed() ) {
+		return $block_content;
+	}
+	$post_id = $block->context['postId'];
+
+	// The block's text has no tags, so it runs up to the "Read more" link or </p>.
+	$html = southtabor_excerpt_html( $post_id );
+	if ( '' !== $html ) {
+		$block_content = preg_replace_callback(
+			'#(<p class="wp-block-post-excerpt__excerpt">)[^<]*?(\s*(?:<a |</p>))#',
+			static function ( $m ) use ( $html ) {
+				return $m[1] . $html . $m[2];
+			},
+			$block_content,
+			1
+		);
+	}
+
+	// Name the post in each "Read more" link for screen readers.
+	$tags = new WP_HTML_Tag_Processor( $block_content );
+	if ( $tags->next_tag( array( 'tag_name' => 'a', 'class_name' => 'wp-block-post-excerpt__more-link' ) ) ) {
+		/* translators: %s: post title */
+		$tags->set_attribute( 'aria-label', sprintf( __( 'Read more: %s', 'southtabor' ), html_entity_decode( wp_strip_all_tags( get_the_title( $post_id ) ), ENT_QUOTES | ENT_HTML5, 'UTF-8' ) ) );
+		$block_content = $tags->get_updated_html();
+	}
+	return $block_content;
+}
+add_filter( 'render_block_core/post-excerpt', 'southtabor_styled_post_excerpt', 10, 3 );
+
+/**
  * Block templates run shortcodes before patterns and template parts are
  * expanded, so a Shortcode block inside one would print its raw text.
  * Run shortcodes when the Shortcode block itself renders.

@@ -91,6 +91,12 @@ It does not depend on Exciter.
   - block styles (button secondary/event, group meeting-card/panel/notice, street label, link list)
   - hides a post's featured image on its own page when the same image is already in the content
   - `[stna_copyright]`
+  - excerpts for posts without their own: the whole first paragraph if it is 20–80 words,
+    its first 80 words if longer, or the first 50 words of the post if it is under 20
+    (the post card's Post Excerpt block is set to 80 so it doesn't cut shorter). Bold,
+    italic and other inline styling are kept: `render_block_core/post-excerpt` swaps the
+    block's plain text for the HTML version, keeping the block's inline "Read more" link
+    (given an `aria-label` with the post title)
   - site icon from `assets/icons/` (filters `get_site_icon_url`; turn off with `southtabor_use_theme_icon`)
   - page-weight trims: resized uploads saved as WebP at quality 80, no emoji script, Contact
     Form 7 assets only on pages with a form, heading and body fonts preloaded
