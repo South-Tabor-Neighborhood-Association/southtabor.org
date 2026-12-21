@@ -1,0 +1,15 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "southtabor/crow-issues",
+	"title": "South Tabor Crow issues",
+	"category": "widgets",
+	"icon": "media-document",
+	"description": "Every issue of the South Tabor Crow, newest first, with its cover. To add an issue, upload its PDF to the Media Library with \"Crow-Issue\" and the issue number in the file name, such as South-Tabor-Crow-Issue-12.pdf.",
+	"textdomain": "southtabor",
+	"supports": {
+		"html": false,
+		"reusable": false
+	},
+	"editorScript": "file:./index.js"
+}

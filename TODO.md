@@ -12,6 +12,12 @@ on the Hostinger copy at https://simple-hotpink-marten-57.hostingersite.com.
 
 ## Content decisions (for the board or volunteers)
 - [ ] Main Nav menu: fix the garbled labels.
+- [ ] "Projects & Events" is out of the main nav; "The Crow" (the Newsletter page) took its
+      place. The page still exists at `/projects-events/` but its event list is years old:
+      update it, link it from somewhere else, or retire it.
+- [ ] Tell whoever posts the Crow: upload each new issue's PDF to the Media Library with
+      "Crow-Issue" and the number in its file name (e.g. `South-Tabor-Crow-Issue-12.pdf`).
+      It then shows on the Newsletter page by itself; no page editing.
 - [ ] Minutes posts show up in News; decide whether to keep them there or filter them out.
 - [ ] About page lists a different meeting venue than the meeting card (St. Mark's Church).
 - [ ] Decide where the `/#meetings` link should go.
