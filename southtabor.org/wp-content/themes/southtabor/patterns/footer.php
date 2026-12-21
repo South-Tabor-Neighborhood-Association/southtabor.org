@@ -20,7 +20,7 @@
 <!-- /wp:paragraph -->
 
 <!-- wp:paragraph {"fontSize":"small"} -->
-<p class="has-small-font-size"><a href="/category/minutes/">Minutes</a><br><a href="/wp-content/uploads/2020/05/STNA-Bylaws-Revised-2020-04-16.pdf">Bylaws (2020)</a><br><a href="/newsletter/">South Tabor Newsletter</a></p>
+<p class="has-small-font-size"><a href="/category/minutes/">Minutes</a><br><a href="/wp-content/uploads/2020/05/STNA-Bylaws-Revised-2020-04-16.pdf">Bylaws (2020)</a><br><a href="/newsletter/">The South Tabor Crow</a></p>
 <!-- /wp:paragraph --></div>
 <!-- /wp:group -->
 

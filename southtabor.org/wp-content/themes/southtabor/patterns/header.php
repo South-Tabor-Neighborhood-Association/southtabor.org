@@ -30,7 +30,7 @@
 <!-- wp:navigation {"textColor":"on-band","overlayBackgroundColor":"band","overlayTextColor":"on-band","overlayMenu":"mobile","layout":{"type":"flex","justifyContent":"right","flexWrap":"wrap"},"style":{"spacing":{"blockGap":"var:preset|spacing|50"}}} -->
 <!-- wp:navigation-link {"label":"News","url":"/category/news/","kind":"custom"} /-->
 <!-- wp:navigation-link {"label":"Meetings","url":"/#meetings","kind":"custom"} /-->
-<!-- wp:navigation-link {"label":"Projects & Events","url":"/projects-events/","kind":"custom"} /-->
+<!-- wp:navigation-link {"label":"The Crow","url":"/newsletter/","kind":"custom"} /-->
 <!-- wp:navigation-link {"label":"Land Use","url":"/land-use/","kind":"custom"} /-->
 <!-- wp:navigation-link {"label":"Resources","url":"/neighborhood-resources/","kind":"custom"} /-->
 <!-- wp:navigation-link {"label":"About","url":"/about/","kind":"custom"} /-->

@@ -65,6 +65,12 @@ require_once get_theme_file_path( 'inc/meetings.php' );
 require_once get_theme_file_path( 'inc/sidebar.php' );
 
 /**
+ * The South Tabor Crow newsletter: the issue list on the Newsletter page.
+ * See inc/crow.php.
+ */
+require_once get_theme_file_path( 'inc/crow.php' );
+
+/**
  * Excerpts built from the post's first paragraph, for posts with no excerpt of
  * their own:
  * - first paragraph under 20 words: the first 50 words of the post

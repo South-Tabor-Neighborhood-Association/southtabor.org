@@ -3,7 +3,7 @@ Theme Name: South Tabor
 Theme URI: https://southtabor.org
 Author: South Tabor Neighborhood Association
 Description: Block theme for southtabor.org, built on the South Tabor design system: fir green from the STNA seal, Zilla Slab headings and Public Sans text.
-Version: 0.3.4
+Version: 0.3.5
 Requires at least: 6.6
 Tested up to: 7.0
 Requires PHP: 7.4
@@ -288,6 +288,69 @@ Text Domain: southtabor
 .st-bounds__in { grid-column: 2; grid-row: 2; text-align: left; }
 .st-bounds__e { grid-column: 3; grid-row: 2; writing-mode: vertical-rl; }
 .st-bounds__s { grid-column: 2; grid-row: 3; }
+
+/* The South Tabor Crow (Newsletter page): latest issue, then a grid of covers */
+.st-crow > * { margin-block: 0; }
+.st-crow > * + * { margin-block-start: var(--wp--preset--spacing--60); }
+.st-crow__cover {
+	display: block;
+	width: 100%;
+	height: auto;
+	aspect-ratio: 791 / 1024;
+	object-fit: cover;
+	background: var(--st-surface);
+	border: 1px solid var(--st-line);
+	border-radius: var(--st-radius-sm);
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+.st-crow__cover--blank {
+	display: grid;
+	place-items: center;
+	font-family: var(--st-display);
+	font-size: 48px;
+	color: var(--st-fir);
+	background: var(--st-moss);
+}
+.st-crow__latest {
+	display: grid;
+	grid-template-columns: minmax(0, 220px) minmax(0, 1fr);
+	gap: var(--wp--preset--spacing--50);
+	align-items: center;
+	background: var(--st-moss);
+	border-radius: var(--st-radius-md);
+	padding: var(--wp--preset--spacing--50);
+}
+.st-crow__latest-text > * { margin-block: 0; }
+.st-crow__latest-text > * + * { margin-block-start: var(--wp--preset--spacing--30); }
+.st-crow__latest-text .wp-block-buttons { margin-block-start: var(--wp--preset--spacing--50); }
+.st-crow__latest-title { font-size: var(--wp--preset--font-size--heading-2); }
+.st-crow__date { color: var(--st-ink-muted); font-size: 15px; line-height: 20px; }
+.st-crow__heading { font-size: var(--wp--preset--font-size--heading-3); }
+.st-crow__grid {
+	list-style: none;
+	margin-inline: 0;
+	padding: 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+	gap: var(--wp--preset--spacing--50) var(--wp--preset--spacing--40);
+}
+.st-crow__issue { margin: 0; }
+.st-crow__issue a { display: flex; flex-direction: column; gap: 2px; color: var(--st-ink); text-decoration: none; }
+.st-crow__issue .st-crow__cover { margin-block-end: var(--wp--preset--spacing--20); }
+.st-crow__issue a:hover .st-crow__cover { border-color: var(--st-fir); }
+.st-crow__issue a:hover .st-crow__issue-title { color: var(--st-fir); text-decoration: underline; text-underline-offset: 3px; }
+.st-crow__issue-title { font-weight: 600; line-height: 22px; }
+@media (max-width: 600px) {
+	.st-crow__latest { grid-template-columns: 1fr; justify-items: start; }
+	.st-crow__latest-cover { width: min(220px, 70%); }
+}
+.st-crow .screen-reader-text {
+	position: absolute !important;
+	width: 1px; height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+}
 
 /* Footer band */
 .st-footer { background: var(--st-band); color: var(--st-on-band); }

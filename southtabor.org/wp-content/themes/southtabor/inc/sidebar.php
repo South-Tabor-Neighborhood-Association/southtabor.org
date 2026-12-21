@@ -30,7 +30,7 @@ function southtabor_sidebar_defaults() {
 			array( 'neighborhood-resources/borrow', 'Items That Can Be Borrowed' ),
 			array( '/?s=kiosk', 'Info Kiosks' ),
 			array( 'calendar', 'Calendar' ),
-			array( 'newsletter', 'South Tabor Newsletter' ),
+			array( 'newsletter', 'The South Tabor Crow' ),
 		),
 		'Board & Committees'    => array(
 			array( 'board-and-committees', 'Board & Committees' ),
